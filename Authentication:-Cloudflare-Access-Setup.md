@@ -56,9 +56,14 @@ CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflar
 
 ### Step 5 — Get Your Application Credentials
 
-1. Go to **Zero Trust → Access → Applications → your app → Overview**
+1. Go to **Zero Trust → Access → Applications → your app → Basic Information**
 2. Note your **Team domain** — it looks like `your-team.cloudflareaccess.com`
 3. Go to **Edit → Policies**, and look for the **Application Audience (AUD) tag** — copy that long hash string
+
+<img width="914" height="273" alt="Cloudflare Application Audience Tag location" src="https://github.com/user-attachments/assets/a52d291e-5f77-4aaf-8a88-fe04d7aff141" />
+
+
+
 
 ### Step 6 — Store Secrets in Cloudflare Pages
 
@@ -68,14 +73,17 @@ You can create Secrets in Cloudflare to store the AUD tag hash either via the wr
 Your AUD tag and Team Domain need to be stored as secrets in Cloudflare Pages so they're available to your app at runtime without being exposed in your code or GitHub repository.
 
 1. Log into [dash.cloudflare.com](https://dash.cloudflare.com)
-2. Click **Workers & Pages** in the left sidebar
-3. Find and click on your **Camelot Resist** Pages project
+2. Click **Compute**, then **Workers & Pages** in the left sidebar
+3. Find and click on your **City Resist** Pages project
 4. Click the **Settings** tab at the top
 5. In the left settings menu, click **Variables and Secrets**
 6. Under the **Secrets** section, click **Add secret**
 7. Fill in:
    - **Variable name:** `CF_ACCESS_AUD`
    - **Value:** Paste the AUD tag hash you copied in Step 5
+   
+   <img width="930" height="520" alt="Cloudflare Secret AUD tag" src="https://github.com/user-attachments/assets/9c6d1065-99ad-4f97-97db-485a0b48cd1d" />
+
 8. Click **Save**
 9. Click **Add secret** again and fill in:
    - **Variable name:** `CF_ACCESS_TEAM_DOMAIN`
