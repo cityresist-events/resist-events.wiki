@@ -1,0 +1,160 @@
+# Authentication: Cloudflare Access Setup
+
+## Overview
+
+Camelot Resist uses **Cloudflare Access** as its identity provider. Cloudflare handles login (OTP email, Google OAuth, etc.), then passes the verified user's email to the app via a signed JWT header. The app looks up that email in the D1 database and determines their role (Guest, Organizer, Admin). We never store passwords — Cloudflare owns that complexity.
+
+### How It Works
+
+1. User clicks **Login** → redirected to Cloudflare Access login page
+2. User authenticates via email OTP or Google
+3. Cloudflare redirects back to the app with a signed JWT in the `Cf-Access-Jwt-Assertion` header on every subsequent request
+4. Our middleware reads and verifies the JWT, extracts the email
+5. We look up the email in the `users` table to get their role
+6. If the email isn't found, they're treated as a Guest (read-only)
+
+---
+
+## Part 1: Configure Cloudflare Access
+
+**Prerequisites:** Your site must be proxied through Cloudflare (orange cloud ☁️ in DNS settings).
+
+### Step 1 — Enable Zero Trust
+
+1. Log into [dash.cloudflare.com](https://dash.cloudflare.com)
+2. Click **Zero Trust** in the left sidebar
+3. Complete the Zero Trust onboarding if prompted (free tier is sufficient)
+
+### Step 2 — Create an Access Application
+
+1. Go to **Zero Trust → Access → Applications**
+2. Click **Add an application → Self-hosted**
+3. Fill in:
+   - **Application name:** `Camelot Resist` (or your city's name)
+   - **Session duration:** `24 hours`
+   - **Application domain:** your domain (e.g. `cityresist.events`)
+   - **Path:** Leave blank to protect the whole site, or set to `/api` to only protect API routes
+4. Click **Next**
+
+### Step 3 — Configure the Policy
+
+1. **Policy name:** `Allow All Authenticated Users`
+2. **Action:** Allow
+3. **Include rule:** Add `Everyone` — or restrict to specific email domains if you want to limit who can register
+4. Click **Next → Add application**
+
+### Step 4 — Add Identity Providers
+
+1. Go to **Zero Trust → Settings → Authentication**
+2. Click **Add new** and configure:
+   - **One-time PIN** — no additional config needed, works with any email address immediately
+   - **Google** — requires a Google OAuth Client ID and Secret (see [Google Cloud Console](https://console.cloud.google.com) → APIs & Services → Credentials → Create OAuth 2.0 Client)
+3. Go back to your Access Application and enable these providers under the login page settings
+
+### Step 5 — Get Your Application Credentials
+
+1. Go to **Zero Trust → Access → Applications → your app → Overview**
+2. Note your **Team domain** — it looks like `your-team.cloudflareaccess.com`
+3. Go to **Edit → Policies**, and look for the **Application Audience (AUD) tag** — copy that long hash string
+
+### Step 6 — Store Secrets in Cloudflare Pages
+
+Run these commands in your project directory. You'll be prompted to paste the value after each one.
+```bash
+npx wrangler pages secret put CF_ACCESS_AUD
+# Paste the AUD tag hash when prompted
+
+npx wrangler pages secret put CF_ACCESS_TEAM_DOMAIN
+# Paste your team domain, e.g.: your-team.cloudflareaccess.com
+```
+
+These secrets will be available to your Pages Functions as environment variables at runtime but are never exposed in your code or GitHub repository.
+
+---
+
+## Part 2: How the App Uses the JWT
+
+Once configured, every request to your Cloudflare Pages Functions includes a `Cf-Access-Jwt-Assertion` header with a signed JWT. The middleware:
+
+1. Reads that header
+2. Verifies the signature using Cloudflare's public keys (fetched from your team domain)
+3. Extracts the `email` claim from the JWT payload
+4. Looks up the email in the D1 `users` table
+5. Attaches the user's role and info to the request context
+6. Falls back to Guest if the email isn't found in the database
+
+If no JWT is present (local dev, or a visitor who hasn't logged in), the app falls back to demo mode or guest access automatically.
+
+### The Login Button Flow
+
+- The login button redirects to `https://<your-team>.cloudflareaccess.com/cdn-cgi/access/login/<your-domain>`
+- After login, Cloudflare redirects back to your app and sets a session cookie automatically
+- The app calls `/api/auth/session` to get the current user's role and display info
+
+### The Logout Flow
+
+- Logout redirects to `https://<your-team>.cloudflareaccess.com/cdn-cgi/access/logout`
+- Cloudflare clears the Access session cookie
+- The user is returned to the app as an unauthenticated guest
+
+---
+
+## Part 3: Local Development
+
+Cloudflare Access JWTs are not present in local development. The app detects this automatically and falls back to **demo mode**, where you can use the role picker modal to simulate any permission level.
+
+To test the full live auth flow before going to production:
+
+1. Deploy to a **Cloudflare Pages preview branch** (push any branch to trigger a preview deploy)
+2. Visit the preview URL — it will be protected by Cloudflare Access just like production
+
+> ⚠️ Do not set `CF_ACCESS_AUD` or `CF_ACCESS_TEAM_DOMAIN` in your local `.dev.vars` file unless you want JWT verification active locally. Without these vars set, the app skips JWT verification and uses demo mode.
+
+---
+
+## Part 4: Managing Users
+
+### First-Time Login
+
+When someone logs in via Cloudflare Access for the first time, their email is verified by Cloudflare but may not exist in the `users` table yet. In that case, the app treats them as a **Guest** with read-only access.
+
+### Promoting a User to Organizer or Admin
+
+1. Log into the app as an **Admin**
+2. Go to **Manage Users** in the navigation
+3. Click **Add User** and enter their email address and desired role
+4. The next time they log in, they'll have the correct permissions
+
+### Roles
+
+| Role | Access |
+|------|--------|
+| **Guest** | Browse published events and organizations (read-only) |
+| **Organizer** | Create and manage events, message site admins |
+| **Admin** | Full access — approve events, manage organizations and users |
+
+---
+
+## Part 5: Security Notes
+
+- **JWT verification** uses the Web Crypto API built into the Cloudflare Workers runtime — no external libraries needed
+- **Public keys** are fetched from Cloudflare's well-known endpoint and should be cached to avoid extra latency
+- **AUD claim** is verified on every request to prevent token reuse across different applications
+- **Expiry** (`exp` claim) is checked on every request — Cloudflare Access tokens expire based on your configured session duration
+- **Demo mode** is completely separate from live auth and cannot be activated in production by spoofing cookies — the presence of a valid JWT takes priority
+
+---
+
+## Troubleshooting
+
+**"I'm being redirected to login even though I'm already logged in"**
+Your Cloudflare Access session may have expired. Session duration is configured in your Access Application settings. Log in again to refresh.
+
+**"I logged in successfully but I only see Guest content"**
+Your email isn't in the `users` table yet, or you haven't been assigned a role. Ask a site Admin to add your email under Manage Users.
+
+**"Login isn't working in local dev"**
+That's expected — Cloudflare Access only works on deployed URLs. Use the demo role picker for local development.
+
+**"I need to reset a user's role"**
+Log in as an Admin, go to Manage Users, find the user, and update their role.
