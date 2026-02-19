@@ -61,9 +61,7 @@ CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflar
 
 You can create Secrets in Cloudflare to store the AUD tag hash either via the wrangler application or via the Cloudflare GUI. You only need to do one of these methods.
 
-## GUI Method
-Here's the updated **Step 6** you can swap in:
-
+#### GUI Method
 Your AUD tag and Team Domain need to be stored as secrets in Cloudflare Pages so they're available to your app at runtime without being exposed in your code or GitHub repository.
 
 1. Log into [dash.cloudflare.com](https://dash.cloudflare.com)
@@ -88,9 +86,9 @@ After saving, **redeploy your Pages project** for the secrets to take effect:
 1. Click the **Deployments** tab
 2. Find your most recent deployment
 3. Click the **...** menu on the right side and select **Retry deployment**
-```
 
-## Wrangler Method
+
+#### Wrangler Method
 Run these commands in your project directory. You'll be prompted to paste the value after each one.
 ```bash
 npx wrangler pages secret put CF_ACCESS_AUD
