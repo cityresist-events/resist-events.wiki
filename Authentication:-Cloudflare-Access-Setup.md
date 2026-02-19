@@ -43,6 +43,9 @@ CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflar
 3. **Include rule:** Add `Everyone` — or restrict to specific email domains if you want to limit who can register
 4. Click **Next → Add application**
 
+<img width="1044" height="703" alt="Cloudflare ZTNA Access Control Policy" src="https://github.com/user-attachments/assets/e5f08702-8a5a-4946-aedc-597d8fbf9b60" style="border: 2px solid #ccc; padding: 10px; box-shadow: 2px 2px 5px #eee;" />
+
+
 ### Step 4 — Add Identity Providers
 
 1. Go to **Zero Trust → Settings → Authentication**
