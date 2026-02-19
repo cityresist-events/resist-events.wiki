@@ -2,12 +2,12 @@
 
 ## Overview
 
-Camelot Resist uses **Cloudflare Access** as its identity provider. Cloudflare handles login (OTP email, Google OAuth, etc.), then passes the verified user's email to the app via a signed JWT header. The app looks up that email in the D1 database and determines their role (Guest, Organizer, Admin). We never store passwords — Cloudflare owns that complexity.
+CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflare handles login (OTP email, Google OAuth, etc.), then passes the verified user's email to the app via a signed JWT header. The app looks up that email in the D1 database and determines their role (Guest, Organizer, Admin). We never store passwords — Cloudflare owns that complexity.
 
 ### How It Works
 
 1. User clicks **Login** → redirected to Cloudflare Access login page
-2. User authenticates via email OTP or Google
+2. User authenticates via email OTP or Google (or other approved ID provider)
 3. Cloudflare redirects back to the app with a signed JWT in the `Cf-Access-Jwt-Assertion` header on every subsequent request
 4. Our middleware reads and verifies the JWT, extracts the email
 5. We look up the email in the `users` table to get their role
@@ -30,7 +30,7 @@ Camelot Resist uses **Cloudflare Access** as its identity provider. Cloudflare h
 1. Go to **Zero Trust → Access → Applications**
 2. Click **Add an application → Self-hosted**
 3. Fill in:
-   - **Application name:** `Camelot Resist` (or your city's name)
+   - **Application name:** `City Resist` (or your city's name)
    - **Session duration:** `24 hours`
    - **Application domain:** your domain (e.g. `cityresist.events`)
    - **Path:** Leave blank to protect the whole site, or set to `/api` to only protect API routes
@@ -59,6 +59,38 @@ Camelot Resist uses **Cloudflare Access** as its identity provider. Cloudflare h
 
 ### Step 6 — Store Secrets in Cloudflare Pages
 
+You can create Secrets in Cloudflare to store the AUD tag hash either via the wrangler application or via the Cloudflare GUI. You only need to do one of these methods.
+
+## GUI Method
+Here's the updated **Step 6** you can swap in:
+
+Your AUD tag and Team Domain need to be stored as secrets in Cloudflare Pages so they're available to your app at runtime without being exposed in your code or GitHub repository.
+
+1. Log into [dash.cloudflare.com](https://dash.cloudflare.com)
+2. Click **Workers & Pages** in the left sidebar
+3. Find and click on your **Camelot Resist** Pages project
+4. Click the **Settings** tab at the top
+5. In the left settings menu, click **Variables and Secrets**
+6. Under the **Secrets** section, click **Add secret**
+7. Fill in:
+   - **Variable name:** `CF_ACCESS_AUD`
+   - **Value:** Paste the AUD tag hash you copied in Step 5
+8. Click **Save**
+9. Click **Add secret** again and fill in:
+   - **Variable name:** `CF_ACCESS_TEAM_DOMAIN`
+   - **Value:** Paste your team domain (e.g. `your-team.cloudflareaccess.com`)
+10. Click **Save**
+
+> ✅ You should now see both secrets listed under the Secrets section. The values will be masked — that's expected. Cloudflare encrypts these at rest and injects them into your Pages Functions at runtime.
+
+After saving, **redeploy your Pages project** for the secrets to take effect:
+
+1. Click the **Deployments** tab
+2. Find your most recent deployment
+3. Click the **...** menu on the right side and select **Retry deployment**
+```
+
+## Wrangler Method
 Run these commands in your project directory. You'll be prompted to paste the value after each one.
 ```bash
 npx wrangler pages secret put CF_ACCESS_AUD
@@ -67,6 +99,7 @@ npx wrangler pages secret put CF_ACCESS_AUD
 npx wrangler pages secret put CF_ACCESS_TEAM_DOMAIN
 # Paste your team domain, e.g.: your-team.cloudflareaccess.com
 ```
+
 
 These secrets will be available to your Pages Functions as environment variables at runtime but are never exposed in your code or GitHub repository.
 
