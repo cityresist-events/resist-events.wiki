@@ -1,5 +1,3 @@
-# Scheduled Backups: Manual Cloudflare Worker Setup Guide
-
 ## Overview
 
 Automatic backup schedules in Resist Events are powered by a standalone **Cloudflare Worker** with a cron trigger. Because the app runs on Cloudflare Pages (which doesn't support cron jobs), you'll create a small separate Worker directly in the Cloudflare dashboard that handles scheduled backups automatically.
