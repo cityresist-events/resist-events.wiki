@@ -152,7 +152,7 @@ Go to your Worker in the Cloudflare dashboard and check the **Logs** tab for err
 - The wrong database or bucket was selected in the bindings
 
 **The cron trigger isn't firing at the expected time**
-Cron triggers run in UTC. Use [[crontab.guru](https://crontab.guru/)](https://crontab.guru) to verify your expression and convert it to your local time zone.
+Cron triggers run in UTC. Use [crontab.guru](https://crontab.guru/) to verify your expression and convert it to your local time zone.
 
 **I see a "database not found" error in the logs**
 Go to **Settings → Bindings** on your Worker and confirm the D1 binding is pointing to the correct database.
