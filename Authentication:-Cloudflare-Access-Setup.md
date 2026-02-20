@@ -36,17 +36,7 @@ CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflar
    - **Path:** Leave blank to protect the whole site, or set to `/api` to only protect API routes
 4. Click **Next**
 
-### Step 3 — Configure the Policy
-
-1. **Policy name:** `Allow All Authenticated Users`
-2. **Action:** Allow
-3. **Include rule:** Add `Everyone` — or restrict to specific email domains if you want to limit who can register
-4. Click **Next → Add application**
-
-<img width="1044" height="703" alt="Cloudflare ZTNA Access Control Policy" src="https://github.com/user-attachments/assets/36ab7514-4a9e-420e-88c8-355453e2ead5" />
-
-
-### Step 4 — Add Identity Providers
+### Step 3 — Add Identity Providers
 
 1. Go to **Zero Trust → Settings → Authentication**
 2. Click **Add new** and configure:
@@ -54,7 +44,51 @@ CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflar
    - **Google** — requires a Google OAuth Client ID and Secret (see [Google Cloud Console](https://console.cloud.google.com) → APIs & Services → Credentials → Create OAuth 2.0 Client)
 3. Go back to your Access Application and enable these providers under the login page settings
 
-### Step 5 — Get Your Application Credentials
+### Step 4 — Configure the Policies
+
+#### Allow All Policy
+
+1. **Policy name:** `Allow All Authenticated Users`
+2. **Action:** Allow
+3. **Include rule:** Add `Everyone` — or restrict to specific email domains if you want to limit who can register
+4. Click **Save**
+
+<img width="1044" height="703" alt="Cloudflare ZTNA Access Control Policy - Allow All" src="https://github.com/user-attachments/assets/36ab7514-4a9e-420e-88c8-355453e2ead5" />
+
+#### Public Bypass Policy
+1. **Policy name:** `Public Bypass`
+2. **Action:** Bypass
+3. **Include rule:** Add `Everyone` 
+4. Click **Save**
+
+<img width="1118" height="619" alt="Cloudflare ZTNA Access Control Policy - Public Bypass" src="https://github.com/user-attachments/assets/2ea98c89-6828-47f9-b76f-3e503e65cbe6" />
+
+#### Allow IDP Policy
+1. **Policy name:** `Allow IDP`
+2. **Action:** Allow
+3. **Include rule:** Choose `Login Methods`
+4. **Value:** Choose 'One-Time Pin' and any other providers you would like to enable, like Google, Github, etc.
+4. Click **Save**
+
+<img width="1123" height="522" alt="Cloudflare ZTNA Access Control Policy - Allow IDP" src="https://github.com/user-attachments/assets/1d6f553a-5c19-4dcb-bded-7c82e2d6e466" />
+
+> Note: The list of available identity providers will only show what you have previously enabled in step 3.
+
+### Step 5 - Assign the Access Control Policies
+
+
+1. Go to **Zero Trust → Access → Applications → your app → Policies**
+2. Click **Select Existing Policies**, then check the three policies you created previously:
+  - Public Bypass
+  - Allow All Authenticated Users
+  - Allow IDP
+
+<img width="1123" height="522" alt="Access Control Policies" src="https://github.com/user-attachments/assets/cb33de88-2349-4c96-be7c-ebb2371bde94" />
+
+
+> Note: Ensure that **Public Bypass** is listed above **Allow All Authenticated Users** in the policy list.
+
+### Step 6 — Get Your Application Credentials
 
 1. Go to **Zero Trust → Access → Applications → your app → Basic Information**
 2. Note your **Team domain** — it looks like `your-team.cloudflareaccess.com`
@@ -65,7 +99,7 @@ CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflar
 
 
 
-### Step 6 — Store Secrets in Cloudflare Pages
+### Step 7 — Store Secrets in Cloudflare Pages
 
 You can create Secrets in Cloudflare to store the AUD tag hash either via the wrangler application or via the Cloudflare GUI. You only need to do one of these methods.
 
@@ -90,7 +124,7 @@ Your AUD tag and Team Domain need to be stored as secrets in Cloudflare Pages so
    - **Value:** Paste your team domain (e.g. `your-team.cloudflareaccess.com`)
 10. Click **Save**
 
-> ✅ You should now see both secrets listed under the Secrets section. The values will be masked — that's expected. Cloudflare encrypts these at rest and injects them into your Pages Functions at runtime.
+> You should now see both secrets listed under the Secrets section. The values will be masked — that's expected. Cloudflare encrypts these at rest and injects them into your Pages Functions at runtime.
 
 After saving, **redeploy your Pages project** for the secrets to take effect:
 
