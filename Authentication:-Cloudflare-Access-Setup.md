@@ -2,7 +2,7 @@
 
 ## Overview
 
-CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflare handles login (OTP email, Google OAuth, etc.), then passes the verified user's email to the app via a signed JWT header. The app looks up that email in the D1 database and determines their role (Guest, Organizer, Admin). We never store passwords — Cloudflare owns that complexity.
+CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflare handles login (OTP email, Google OAuth, etc.), then passes the verified user's email to the app via a signed JWT header. The app looks up that email in the D1 database and determines their role (Guest, Organizer, Admin). We never store passwords — Cloudflare owns that complexity. This relieves the administrators from the burden of managing user accounts and passwords, as well as relieving end users from having to remember yet another password.
 
 ### How It Works
 
@@ -33,8 +33,10 @@ CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflar
    - **Application name:** `City Resist` (or your city's name)
    - **Session duration:** `24 hours`
    - **Application domain:** your domain (e.g. `cityresist.events`)
-   - **Path:** Leave blank to protect the whole site, or set to `/api` to only protect API routes
-4. Click **Next**
+   - **Path:** Set to `api/auth/cf-start` which will require authentication when the login button is hit only - guests visiting the site will not need to authenticate.
+4. Click **Save Application**
+
+<img width="1123" height="356" alt="Cloudflare Application Config" src="https://github.com/user-attachments/assets/a4863b7e-6d14-4fa3-b80b-868340b73f64" />
 
 ### Step 3 — Add Identity Providers
 
@@ -42,7 +44,8 @@ CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflar
 2. Click **Add new** and configure:
    - **One-time PIN** — no additional config needed, works with any email address immediately
    - **Google** — requires a Google OAuth Client ID and Secret (see [Google Cloud Console](https://console.cloud.google.com) → APIs & Services → Credentials → Create OAuth 2.0 Client)
-3. Go back to your Access Application and enable these providers under the login page settings
+
+> Note: You only need to enable one identity provider, but you may enable as many as you would like to give your users more options.
 
 ### Step 4 — Configure the Policies
 
@@ -54,14 +57,6 @@ CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflar
 4. Click **Save**
 
 <img width="1044" height="703" alt="Cloudflare ZTNA Access Control Policy - Allow All" src="https://github.com/user-attachments/assets/36ab7514-4a9e-420e-88c8-355453e2ead5" />
-
-#### Public Bypass Policy
-1. **Policy name:** `Public Bypass`
-2. **Action:** Bypass
-3. **Include rule:** Add `Everyone` 
-4. Click **Save**
-
-<img width="1118" height="619" alt="Cloudflare ZTNA Access Control Policy - Public Bypass" src="https://github.com/user-attachments/assets/2ea98c89-6828-47f9-b76f-3e503e65cbe6" />
 
 #### Allow IDP Policy
 1. **Policy name:** `Allow IDP`
@@ -77,20 +72,23 @@ CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflar
 ### Step 5 - Assign the Access Control Policies
 
 
-1. Go to **Zero Trust → Access → Applications → your app → Policies**
-2. Click **Select Existing Policies**, then check the three policies you created previously:
-  - Public Bypass
+1. Go to **Zero Trust → Access Controls → Applications → your app → Policies**
+2. Click **Select Existing Policies**, then check the two policies you created previously:
   - Allow All Authenticated Users
   - Allow IDP
 
-<img width="1123" height="522" alt="Access Control Policies" src="https://github.com/user-attachments/assets/cb33de88-2349-4c96-be7c-ebb2371bde94" />
+<img width="1119" height="498" alt="Access Control Policies" src="https://github.com/user-attachments/assets/d15444a5-2017-4da1-a1d6-9124b5ab2a76" />
 
 
-> Note: Ensure that **Public Bypass** is listed above **Allow All Authenticated Users** in the policy list.
+3. Click on the **Login Methods** section of your application
+4. Choose the items on the list you would like to allow, or choose **Accept all available identity providers**. It is recommended to accept all, ensuring that future providers you authorize are automatically added
+5. Hit **Save Application** in the bottom right corner
+
+<img width="1119" height="498" alt="Cloudflare Application Login Methods" src="https://github.com/user-attachments/assets/c958bb7d-b2ea-41cd-af6d-f60248adb173" />
 
 ### Step 6 — Get Your Application Credentials
 
-1. Go to **Zero Trust → Access → Applications → your app → Basic Information**
+1. Go to **Zero Trust → Access Controls → Applications → your app → Basic Information**
 2. Note your **Team domain** — it looks like `your-team.cloudflareaccess.com`
 3. Go to **Edit → Policies**, and look for the **Application Audience (AUD) tag** — copy that long hash string
 
