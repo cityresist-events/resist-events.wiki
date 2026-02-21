@@ -122,11 +122,7 @@ Your AUD tag and Team Domain need to be stored as secrets in Cloudflare Pages so
 
 > You should now see both secrets listed under the Secrets section. The values will be masked — that's expected. Cloudflare encrypts these at rest and injects them into your Pages Functions at runtime.
 
-After saving, **redeploy your Pages project** for the secrets to take effect:
-
-1. Click the **Deployments** tab
-2. Find your most recent deployment
-3. Click the **...** menu on the right side and select **Retry deployment**
+Cloudflare will automatically deploy your application. In the future if you would like to update it, simply go to your forked Repo and sync it.
 
 
 #### Wrangler Method
