@@ -34,30 +34,45 @@ Head to [github.com/cityresist-events/resist-events](https://github.com/cityresi
 1. Log into the [Cloudflare dashboard](https://dash.cloudflare.com) and go to **Workers & Pages**
 2. Click **Create application → Pages → Connect to Git**
 3. Authorize Cloudflare to access your GitHub account and select your forked repo
-4. Under Build settings, set the framework preset to **None** — there's no build step since the frontend is vanilla HTML/JS
-5. Leave the build command and output directory blank
+4. Leave the build command blank
+5. Change the **Deploy command** from `npx wrangler deploy` to `npm run deploy`
 6. Hit **Save and Deploy**
 
-In about a minute you'll have a live URL at something like `resist-events-abc.pages.dev`.
+<img width="1102" height="1154" alt="Sample Create new CF Application" src="https://github.com/user-attachments/assets/b0cacc57-9e70-4e6d-b962-0058add7d379" />
+
+
+In about a minute you'll have a live URL at something like `resist-events-abc.pages.dev`. Feel free to click the **Continue to project** button.
 
 ---
 
 ## Create the D1 database
 
-In the Cloudflare dashboard, go to **Workers & Pages → D1** and click **Create database**. Name it `resist-events-db` and hit **Create**. Once it's created, copy the **Database ID** from the database overview page — you'll need it in a moment.
+In the Cloudflare dashboard, go to **Build → Storage & databases → D1 SQL database** and click **Create database**. Name it something like `city-resist-events-db` and hit **Create**. 
 
-Now go to your forked repo on GitHub, open `wrangler.toml`, and edit it directly in the browser (click the pencil icon). Update the `database_id` field with the ID you just copied:
+<img width="472" height="862" alt="D1 Creation" src="https://github.com/user-attachments/assets/ba8ab3cc-0485-4512-9184-2304731096ee" />
 
-```toml
-[[d1_databases]]
-binding = "RESIST_DB"
-database_name = "resist-events-db"
-database_id = "YOUR_DATABASE_ID_HERE"
-```
 
-Commit that change. Cloudflare Pages will redeploy automatically.
+---
 
-Then you need to run the schema migration to set up the database tables. Go back to **Workers & Pages → D1 → resist-events-db** and click the **Console** tab. Paste in the contents of `schema/schema.sql` from your repo and run it. That's your database ready to go.
+## Set up R2 for flyer and backup storage
+
+Generated flyers and automated backups are stored in Cloudflare R2. In the Cloudflare dashboard, go to **Build → Storage & databases → R2 object storage → Overview** and select **Create bucket** and name it `city-resist-events-flyers`.
+
+## Bind the R2 Bucket and D1 Database to your application
+
+Go to **Build  → Workers & Pages → your project → Settings → Bindings** and add an R2 binding:
+
+- Variable name: `FLYER_BUCKET`
+- R2 bucket: `city-resist-events-flyers`
+
+Then hit **Add Binding**. The app will automatically use R2 for all new flyer uploads and backup storage.
+
+Add another binding, but this time select **D1 database**.
+
+- Variable name: `RESIST_DB`
+- D1 database: `city-resist-events-flyers`
+
+Then hit **Add Binding**. The app will now use D1 for it's database storage.
 
 ---
 
@@ -66,17 +81,6 @@ Then you need to run the schema migration to set up the database tables. Go back
 Your admin panel shouldn't be accessible to the open internet. Cloudflare Access is a free zero-trust authentication layer that sits in front of your site and requires login before anyone can get through.
 
 For the full setup walkthrough, see the [Authentication: Cloudflare Access Setup](https://github.com/cityresist-events/resist-events/wiki/Authentication:-Cloudflare-Access-Setup) wiki page.
-
----
-
-## Set up R2 for flyer and backup storage
-
-Generated flyers and automated backups are stored in Cloudflare R2. In the Cloudflare dashboard, go to **R2 → Create bucket** and name it `resist-events-flyers`. Once it's created, go to **Workers & Pages → your project → Settings → Bindings** and add an R2 binding:
-
-- Variable name: `FLYER_BUCKET`
-- R2 bucket: `resist-events-flyers`
-
-Save and redeploy. The app will automatically use R2 for all new flyer uploads and backup storage.
 
 ---
 
@@ -100,8 +104,9 @@ The Database Settings panel in the admin has an **Auto Backup** tab that generat
 
 If you have a domain (or want to register one — Cloudflare Registrar is worth checking), you can point it at your Pages deployment:
 
-1. Go to **Workers & Pages → your project → Custom domains**
-2. Click **Set up a custom domain** and follow the prompts
+1. Go to **Workers & Pages → your project → Settings**
+2. Click **+ Add** button in the section titled **Domains & Routes**, and select **Custom domain**
+3. Type in the domain name, IE: `cityresist.events`, then hit **Add domain** 
 
 If your domain's DNS is already managed by Cloudflare, this is nearly instant. Otherwise, add a CNAME record with your DNS provider pointing at your `.pages.dev` subdomain.
 
