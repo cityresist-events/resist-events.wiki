@@ -90,12 +90,9 @@ CityResist.Events uses **Cloudflare Access** as its identity provider. Cloudflar
 
 1. Go to **Zero Trust → Access Controls → Applications → your app → Basic Information**
 2. Note your **Team domain** — it looks like `your-team.cloudflareaccess.com`
-3. Go to **Edit → Policies**, and look for the **Application Audience (AUD) tag** — copy that long hash string
+3. At the bottom of the Basic Information screen, look for the **Application Audience (AUD) tag** — copy that long hash string.
 
 <img width="914" height="273" alt="Cloudflare Application Audience Tag location" src="https://github.com/user-attachments/assets/a52d291e-5f77-4aaf-8a88-fe04d7aff141" />
-
-
-
 
 ### Step 7 — Store Secrets in Cloudflare Pages
 
@@ -108,19 +105,20 @@ Your AUD tag and Team Domain need to be stored as secrets in Cloudflare Pages so
 2. Click **Compute**, then **Workers & Pages** in the left sidebar
 3. Find and click on your **City Resist** Pages project
 4. Click the **Settings** tab at the top
-5. In the left settings menu, click **Variables and Secrets**
-6. Under the **Secrets** section, click **Add secret**
-7. Fill in:
+5. Under the **Variables and Secrets** section, click **+ Add**
+6. Fill in:
+   - **Type:** Secret
    - **Variable name:** `CF_ACCESS_AUD`
    - **Value:** Paste the AUD tag hash you copied in Step 5
    
    <img width="930" height="520" alt="Cloudflare Secret AUD tag" src="https://github.com/user-attachments/assets/9c6d1065-99ad-4f97-97db-485a0b48cd1d" />
 
-8. Click **Save**
-9. Click **Add secret** again and fill in:
+7. Click **Deploy**
+8. Click **+ Add** again and fill in:
+   - **Type:** Secret
    - **Variable name:** `CF_ACCESS_TEAM_DOMAIN`
-   - **Value:** Paste your team domain (e.g. `your-team.cloudflareaccess.com`)
-10. Click **Save**
+   - **Value:** Paste your team domain (e.g. `your-team.cloudflareaccess.com`) This can be found by going to **Zero Trust → Settings** on your Cloudflare dashboard.
+9. Click **Deploy**
 
 > You should now see both secrets listed under the Secrets section. The values will be masked — that's expected. Cloudflare encrypts these at rest and injects them into your Pages Functions at runtime.
 
