@@ -34,6 +34,11 @@ Head to [github.com/cityresist-events/resist-events](https://github.com/cityresi
 1. Log into the [Cloudflare dashboard](https://dash.cloudflare.com) and go to **Workers & Pages**
 2. Click **Create application → Pages → Connect to Git**
 3. Authorize Cloudflare to access your GitHub account and select your forked repo
+
+> Note: If you do not see your repo listed, you may need to authorize it in Github. Go to Github's website, then your **profile**. On the left navigation, under **Integrations** click **Applications**, then click **Configure** next to Cloudflare. Change **Repository access** to All or select your forked repository. Once you hit **Save** you can go back to Cloudflare and it should refresh and show your repository.
+
+<img width="1043" height="428" alt="Screenshot -  Firefox - 2026-02-21 at 11 02 59@2x" src="https://github.com/user-attachments/assets/978be222-8746-4625-938c-17beca1eb609" />
+
 4. Leave the build command blank
 5. Change the **Deploy command** from `npx wrangler deploy` to `npm run deploy`
 6. Hit **Save and Deploy**
