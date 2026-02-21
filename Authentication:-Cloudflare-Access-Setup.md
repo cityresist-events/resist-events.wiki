@@ -124,6 +124,20 @@ Your AUD tag and Team Domain need to be stored as secrets in Cloudflare Pages so
 
 Cloudflare will automatically deploy your application. In the future if you would like to update it, simply go to your forked Repo and sync it.
 
+### Step 8 — Configure the Post-Logout Redirect                                              
+                                                                                               
+  By default, Cloudflare Access redirects users to its own login screen after signing out.     
+  To send users back to your site instead:                  
+                                                                                               
+  1. Go to **Zero Trust → Access Control → Applications**                                              
+  2. Click **Edit** on your Resist Events application, then the **Experience Settings** tab
+  3. Scroll down to the **Custom Pages** section
+  4. Find **Identity failure block page*, change the option to **Redirect URL** * and enter your domain:
+     https://yourdomain.com
+  5. Click **Save application**
+
+  After this, clicking **Log Out** will clear the session and return users to your
+  homepage as a guest, rather than landing on the Cloudflare Access login screen.
 
 #### Wrangler Method
 Run these commands in your project directory. You'll be prompted to paste the value after each one.
