@@ -32,19 +32,20 @@ Head to [github.com/cityresist-events/resist-events](https://github.com/cityresi
 ## Deploy to Cloudflare Pages
 
 1. Log into the [Cloudflare dashboard](https://dash.cloudflare.com) and go to **Workers & Pages**
-2. Click **Create application → Pages → Connect to Git**
-3. Authorize Cloudflare to access your GitHub account and select your forked repo
+2. Click **Create application**
+3. A window will pop up that is focused on **Workers** - but this site is using **Pages**. At the bottom of the screen is a line of text that talks about Pages - click on that - do not use the other buttons.
 
-> Note: If you do not see your repo listed, you may need to authorize it in Github. Go to Github's website, then your **profile**. On the left navigation, under **Integrations** click **Applications**, then click **Configure** next to Cloudflare. Change **Repository access** to All or select your forked repository. Once you hit **Save** you can go back to Cloudflare and it should refresh and show your repository.
+<img width="1554" height="1070" alt="Screenshot -  Firefox - 2026-02-21 at 11 13 13@2x" src="https://github.com/user-attachments/assets/4114cc98-e412-4410-b4e7-90e677322ccf" />
+
+4. Click **Get Started** next to **Import an Existing Git Repository**
+5. Authorize Cloudflare to access your GitHub account and select your forked repo
+
+> Note: If you do not see your repo listed, you may need to authorize it in Github. Go to Github's website, then your **profile**. On the left navigation, under **Integrations** click **Applications**, then click **Configure** next to Cloudflare. Change **Repository access** to All or select your forked repository. Once you hit **Save** you can go back to Cloudflare and it should refresh and show your repository. The integration will not be visible in your Github Integration list until you authorize Cloudflare in step 5.
 
 <img width="1043" height="428" alt="Screenshot -  Firefox - 2026-02-21 at 11 02 59@2x" src="https://github.com/user-attachments/assets/978be222-8746-4625-938c-17beca1eb609" />
 
-4. Leave the build command blank
-5. Change the **Deploy command** from `npx wrangler deploy` to `npm run deploy`
-6. Hit **Save and Deploy**
-
-<img width="1102" height="1154" alt="Sample Create new CF Application" src="https://github.com/user-attachments/assets/b0cacc57-9e70-4e6d-b962-0058add7d379" />
-
+4. Leave everything else as default.
+5. Hit **Save and Deploy**
 
 In about a minute you'll have a live URL at something like `resist-events-abc.pages.dev`. Feel free to click the **Continue to project** button.
 
